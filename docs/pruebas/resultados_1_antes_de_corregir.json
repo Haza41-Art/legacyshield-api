@@ -1,0 +1,242 @@
+{
+ "fecha": "2026-11-24 08:54",
+ "casos": [
+  {
+   "cp": "CP-01",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Credenciales correctas",
+   "req": "RF-01",
+   "esperado": "HTTP 200 y token JWT",
+   "obtenido": "HTTP 200, token_type=Bearer",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-02",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Secreto incorrecto",
+   "req": "RF-01",
+   "esperado": "HTTP 401",
+   "obtenido": "HTTP 401",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-03",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Campo obligatorio vacío",
+   "req": "RF-01",
+   "esperado": "HTTP 400",
+   "obtenido": "HTTP 400",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-04",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Límite: identificador de 60 y 61 caracteres",
+   "req": "RF-01",
+   "esperado": "60 caracteres: 200; 61 caracteres: 400",
+   "obtenido": "60 caracteres: HTTP 200; 61 caracteres: HTTP 400",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-05",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Límite: secreto de 128 y 129 caracteres",
+   "req": "RF-01",
+   "esperado": "128 caracteres: 200; 129 caracteres: 400",
+   "obtenido": "128 caracteres: HTTP 200; 129 caracteres: HTTP 400",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-06",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Cliente revocado",
+   "req": "RF-01",
+   "esperado": "HTTP 403",
+   "obtenido": "HTTP 403",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-07",
+   "funcionalidad": "Inicio de sesión",
+   "nombre": "Identificador con otra capitalización (PT-LECTURA)",
+   "req": "RF-01",
+   "esperado": "HTTP 401 (los identificadores distinguen mayúsculas)",
+   "obtenido": "HTTP 200",
+   "estado": "Fallida"
+  },
+  {
+   "cp": "CP-08",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Administrador consulta la bitácora",
+   "req": "RF-04",
+   "esperado": "HTTP 200 con registros que incluyen fecha, cliente, método, ruta, código, tiempo e IP",
+   "obtenido": "HTTP 200, total=32, campos completos=True",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-09",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Consulta sin token",
+   "req": "RF-01",
+   "esperado": "HTTP 401",
+   "obtenido": "HTTP 401",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-10",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Cliente sin permiso consulta la bitácora",
+   "req": "RF-01",
+   "esperado": "HTTP 403",
+   "obtenido": "HTTP 403",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-11",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Filtro por estado 4xx",
+   "req": "RF-04",
+   "esperado": "Solo registros con código 400 a 499",
+   "obtenido": "HTTP 200, códigos devueltos=[400, 401, 403]",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-12",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Fechas inválidas",
+   "req": "RF-04",
+   "esperado": "HTTP 400 en ambos casos",
+   "obtenido": "rango invertido: HTTP 400; fecha mal escrita: HTTP 400",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-13",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Límite: pedir un millón de registros",
+   "req": "RNF-02",
+   "esperado": "La API limita la página a 100 registros",
+   "obtenido": "HTTP 200, registros devueltos=38, limite aplicado=100",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-14",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Búsqueda sin resultados",
+   "req": "RF-04",
+   "esperado": "HTTP 200 con lista vacía",
+   "obtenido": "HTTP 200, total=0, registros=0",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-15",
+   "funcionalidad": "Consulta de bitácora",
+   "nombre": "Token vencido",
+   "req": "RF-01",
+   "esperado": "HTTP 401",
+   "obtenido": "HTTP 401",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-16",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Registrar un cliente con datos válidos",
+   "req": "RF-01",
+   "esperado": "HTTP 201, secreto mostrado una vez, guardado como hash y el cliente puede autenticarse",
+   "obtenido": "HTTP 201, secreto entregado=True, hash≠secreto=True, login con el secreto: HTTP 200",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-17",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Registrar un identificador duplicado",
+   "req": "RF-01",
+   "esperado": "HTTP 409",
+   "obtenido": "HTTP 409",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-18",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Datos inválidos al registrar",
+   "req": "RF-01",
+   "esperado": "HTTP 400 en ambos casos",
+   "obtenido": "rol inexistente: HTTP 400; falta nombre: HTTP 400",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-19",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Usuario sin permisos intenta registrar un cliente",
+   "req": "RF-01",
+   "esperado": "HTTP 403 y el cliente no se crea",
+   "obtenido": "HTTP 403, cliente creado=False",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-20",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Revocar un cliente con un token vigente",
+   "req": "RF-01",
+   "esperado": "Antes 200; revocar 200; el token deja de valer (401); el login da 403",
+   "obtenido": "antes: 200; revocar: 200; token después: 401; login después: 403",
+   "estado": "Aprobada"
+  },
+  {
+   "cp": "CP-21",
+   "funcionalidad": "Administración de clientes",
+   "nombre": "Límite: identificador de 60 y 61 caracteres",
+   "req": "RF-01",
+   "esperado": "60 caracteres: 201; 61 caracteres: 400",
+   "obtenido": "60 caracteres: HTTP 201; 61 caracteres: HTTP 400",
+   "estado": "Aprobada"
+  }
+ ],
+ "no_funcionales": {
+  "seguridad": [
+   {
+    "prueba": "Inyección SQL en el identificador del login",
+    "obtenido": "401",
+    "esperado": "401",
+    "estado": "Aprobada"
+   },
+   {
+    "prueba": "Inyección SQL en el filtro id_cliente",
+    "obtenido": "200",
+    "esperado": "200 sin datos extra",
+    "estado": "Fallida"
+   },
+   {
+    "prueba": "Token firmado con otra clave",
+    "obtenido": "401",
+    "esperado": "401",
+    "estado": "Aprobada"
+   },
+   {
+    "prueba": "Token sin firma (alg none)",
+    "obtenido": "401",
+    "esperado": "401",
+    "estado": "Aprobada"
+   },
+   {
+    "prueba": "Parámetro de página negativo",
+    "obtenido": "400",
+    "esperado": "400",
+    "estado": "Aprobada"
+   }
+  ],
+  "rendimiento": {
+   "POST /api/auth/token": {
+    "n": 30,
+    "media": 118,
+    "p95": 140,
+    "maximo": 148
+   },
+   "GET /api/auditoria": {
+    "n": 50,
+    "media": 18,
+    "p95": 30,
+    "maximo": 32
+   }
+  }
+ }
+}
