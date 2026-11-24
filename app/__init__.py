@@ -8,6 +8,7 @@ import jwt
 from flask import Flask, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from . import auditoria
 from .config import Config
 from .db import get_connection
 
@@ -24,17 +25,7 @@ def _ahora():
 
 
 def _auditar(cur, codigo, id_cliente, inicio, detalle=None):
-    """CU-05: guarda la solicitud en la bitácora. Si falla, no se detiene la respuesta (CU-05, E1)."""
-    try:
-        cur.execute("SELECT id_endpoint FROM endpoints WHERE ruta=%s AND metodo_http=%s", (RUTA_TOKEN, "POST"))
-        fila = cur.fetchone()
-        cur.execute(
-            "INSERT INTO solicitudes_auditoria (metodo_http, ruta, codigo_http, ip_origen,"
-            " tiempo_respuesta_ms, detalle, id_cliente, id_endpoint) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-            ("POST", RUTA_TOKEN, codigo, request.remote_addr, int((time.time() - inicio) * 1000),
-             detalle, id_cliente, fila["id_endpoint"] if fila else None))
-    except Exception:
-        log.exception("No se pudo escribir en la bitácora de auditoría")
+    auditoria.registrar(cur, "POST", RUTA_TOKEN, codigo, id_cliente, inicio, detalle)
 
 
 def _formato_valido(datos):
@@ -114,4 +105,6 @@ def create_app():
         finally:
             conn.close()
 
+    from .rutas import registrar_rutas
+    registrar_rutas(app)
     return app
