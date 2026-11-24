@@ -213,7 +213,7 @@ def main(salida):
     seg = []
     r = c.post(LOGIN, json={"identificador": "' OR '1'='1' -- ", "secreto": "x"}); seg.append(("Inyección SQL en el identificador del login", r.status_code, 401))
     r = c.get(AUD + "?id_cliente=1%20OR%201=1", headers=auth(t_admin)); b = r.get_json()
-    seg.append(("Inyección SQL en el filtro id_cliente", r.status_code, "200 sin datos extra" if r.status_code == 200 and b["total"] == 0 else r.status_code))
+    seg.append(("Entrada no numérica en el filtro id_cliente (1 OR 1=1)", r.status_code, 400))
     falso = jwt.encode({"sub": "1", "jti": "x", "permisos": ["consultar_auditoria"], "exp": int(time.time()) + 600}, "otra-clave", algorithm="HS256")
     r = c.get(AUD, headers=auth(falso)); seg.append(("Token firmado con otra clave", r.status_code, 401))
     partes = t_admin.split(".")

@@ -26,6 +26,7 @@ def registrar_rutas(app):
             hasta = datetime.strptime(request.args["hasta"], "%Y-%m-%d") if "hasta" in request.args else None
             pagina = int(request.args.get("pagina", 1))
             limite = int(request.args.get("limite", 20))
+            filtro_cliente = int(request.args["id_cliente"]) if request.args.get("id_cliente") else None
         except ValueError:
             return jsonify(error="Parámetros con formato inválido"), 400
         if desde and hasta and desde > hasta:
@@ -42,8 +43,8 @@ def registrar_rutas(app):
             condiciones.append("a.fecha_hora < %s"); params.append(hasta + timedelta(days=1))
         if estado:
             condiciones.append("a.codigo_http BETWEEN %s AND %s"); params.extend(ESTADOS_HTTP[estado])
-        if request.args.get("id_cliente"):
-            condiciones.append("a.id_cliente = %s"); params.append(request.args["id_cliente"])
+        if filtro_cliente is not None:
+            condiciones.append("a.id_cliente = %s"); params.append(filtro_cliente)
         donde = (" WHERE " + " AND ".join(condiciones)) if condiciones else ""
         cur.execute("SELECT COUNT(*) AS n FROM solicitudes_auditoria a" + donde, params)
         total = cur.fetchone()["n"]
