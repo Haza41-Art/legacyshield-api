@@ -55,6 +55,9 @@ def create_app():
                 cur.execute("SELECT c.*, r.nombre AS rol FROM clientes c JOIN roles r ON r.id_rol=c.id_rol"
                             " WHERE c.identificador=%s", (identificador,))
                 cliente = cur.fetchone()
+                # La base compara sin distinguir mayúsculas; el identificador sí debe coincidir exactamente.
+                if cliente and cliente["identificador"] != identificador:
+                    cliente = None
                 ahora = _ahora()
 
                 # 2. Cliente bloqueado temporalmente (E4 -> 429)
