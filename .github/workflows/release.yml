@@ -1,0 +1,22 @@
+name: Release
+
+# Se ejecuta al crear una etiqueta de versión (por ejemplo v0.3.0): empaqueta el código y crea la liberación.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  empaquetar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear paquete
+        run: git archive --format=tar.gz --prefix="legacyshield-${GITHUB_REF_NAME}/" -o "legacyshield-${GITHUB_REF_NAME}.tar.gz" "${GITHUB_REF_NAME}"
+      - name: Publicar liberación
+        uses: softprops/action-gh-release@v2
+        with:
+          files: legacyshield-${{ github.ref_name }}.tar.gz
+          generate_release_notes: true

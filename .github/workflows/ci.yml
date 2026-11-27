@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # Contraseña temporal del contenedor de pruebas: se destruye al terminar el trabajo. No es un secreto real.
+          MYSQL_ROOT_PASSWORD: ci_password_temporal
+          MYSQL_DATABASE: legacyshield
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_password_temporal"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      APP_ENV: qa
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: ci_password_temporal
+      DB_NAME: legacyshield
+      JWT_SECRET: clave-solo-para-ci-no-es-un-secreto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Linter (flake8)
+        run: flake8
+      - name: Crear la base de datos
+        run: |
+          mysql -h 127.0.0.1 -u root legacyshield < db/schema.sql
+          mysql -h 127.0.0.1 -u root legacyshield < db/seed.sql
+        env:
+          MYSQL_PWD: ci_password_temporal
+      - name: Pruebas automáticas (pytest)
+        run: pytest -v
+      - name: Plan de pruebas (casos CP)
+        run: python -m tests.plan_pruebas resultados_ci.json
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas
+          path: resultados_ci.json
