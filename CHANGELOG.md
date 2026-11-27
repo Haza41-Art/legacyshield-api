@@ -17,6 +17,7 @@
 
 **Correcciones**
 - `scripts/backup.sh` terminaba con error si no existía el archivo `.env`.
+- `scripts/deploy.sh` daba por bueno un despliegue si seguía respondiendo el proceso anterior; ahora exige que `/health` reporte la versión instalada y, si no, hace rollback.
 - Estilo de código: problemas encontrados por flake8 en `app/rutas.py` y en las pruebas.
 
 **Limitaciones conocidas**

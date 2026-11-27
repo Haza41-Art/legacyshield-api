@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Despliega una versión (etiqueta de Git) con respaldo previo, verificación de salud y rollback automático.
 # Uso: scripts/deploy.sh v0.3.0
+# Nota: la versión de VERSION debe coincidir con la que reporta /health; así se evita dar por bueno un proceso viejo.
 # Variables opcionales: VENV (por defecto .venv), RESTART_CMD (por defecto "sudo systemctl restart legacyshield"),
 #                       HEALTH_URL (por defecto http://127.0.0.1:$PORT/health)
 set -uo pipefail
@@ -21,9 +22,12 @@ aplicar() {   # instala la versión $1 y reinicia el servicio
   fi
   eval "$RESTART_CMD" || return 1
 }
-saludable() { # espera hasta 15 s a que /health responda "ok"
+saludable() { # espera hasta 15 s a que /health responda "ok" CON LA VERSIÓN que se acaba de instalar
+  local esperada
+  esperada="$(tr -d '[:space:]' < VERSION)"
   for _ in $(seq 1 15); do
-    curl -fsS "$HEALTH_URL" 2>/dev/null | grep -q '"estado":"ok"' && return 0
+    RESP="$(curl -fsS "$HEALTH_URL" 2>/dev/null)" && echo "$RESP" | grep -q '"estado":"ok"' \
+      && echo "$RESP" | grep -q "\"version\":\"$esperada\"" && return 0
     sleep 1
   done
   return 1
