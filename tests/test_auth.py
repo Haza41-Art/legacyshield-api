@@ -30,7 +30,8 @@ def clientes_de_prueba():
         _sql("INSERT INTO clientes (identificador, nombre, secreto_hash, estado, id_rol) VALUES (%s,%s,%s,%s,%s)",
              (ident, ident, generate_password_hash(SECRETO), estado, rol))
     yield
-    _sql("DELETE FROM solicitudes_auditoria WHERE id_cliente IN (SELECT id_cliente FROM clientes WHERE identificador LIKE 'test-%')")
+    _sql("DELETE FROM solicitudes_auditoria WHERE id_cliente IN"
+         " (SELECT id_cliente FROM clientes WHERE identificador LIKE 'test-%')")
     _sql("DELETE FROM clientes WHERE identificador LIKE 'test-%'")
 
 

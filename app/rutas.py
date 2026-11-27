@@ -38,13 +38,17 @@ def registrar_rutas(app):
             return jsonify(error="pagina y limite deben ser positivos"), 400
         limite = min(limite, LIMITE_MAXIMO)
         if desde:
-            condiciones.append("a.fecha_hora >= %s"); params.append(desde)
+            condiciones.append("a.fecha_hora >= %s")
+            params.append(desde)
         if hasta:
-            condiciones.append("a.fecha_hora < %s"); params.append(hasta + timedelta(days=1))
+            condiciones.append("a.fecha_hora < %s")
+            params.append(hasta + timedelta(days=1))
         if estado:
-            condiciones.append("a.codigo_http BETWEEN %s AND %s"); params.extend(ESTADOS_HTTP[estado])
+            condiciones.append("a.codigo_http BETWEEN %s AND %s")
+            params.extend(ESTADOS_HTTP[estado])
         if filtro_cliente is not None:
-            condiciones.append("a.id_cliente = %s"); params.append(filtro_cliente)
+            condiciones.append("a.id_cliente = %s")
+            params.append(filtro_cliente)
         donde = (" WHERE " + " AND ".join(condiciones)) if condiciones else ""
         cur.execute("SELECT COUNT(*) AS n FROM solicitudes_auditoria a" + donde, params)
         total = cur.fetchone()["n"]

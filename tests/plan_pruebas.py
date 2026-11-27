@@ -211,20 +211,27 @@ def main(salida):
     NF = {}
     # Seguridad básica
     seg = []
-    r = c.post(LOGIN, json={"identificador": "' OR '1'='1' -- ", "secreto": "x"}); seg.append(("Inyección SQL en el identificador del login", r.status_code, 401))
-    r = c.get(AUD + "?id_cliente=1%20OR%201=1", headers=auth(t_admin)); b = r.get_json()
+    r = c.post(LOGIN, json={"identificador": "' OR '1'='1' -- ", "secreto": "x"})
+    seg.append(("Inyección SQL en el identificador del login", r.status_code, 401))
+    r = c.get(AUD + "?id_cliente=1%20OR%201=1", headers=auth(t_admin))
     seg.append(("Entrada no numérica en el filtro id_cliente (1 OR 1=1)", r.status_code, 400))
     falso = jwt.encode({"sub": "1", "jti": "x", "permisos": ["consultar_auditoria"], "exp": int(time.time()) + 600}, "otra-clave", algorithm="HS256")
-    r = c.get(AUD, headers=auth(falso)); seg.append(("Token firmado con otra clave", r.status_code, 401))
+    r = c.get(AUD, headers=auth(falso))
+    seg.append(("Token firmado con otra clave", r.status_code, 401))
     partes = t_admin.split(".")
-    r = c.get(AUD, headers=auth(partes[0] + "." + partes[1] + ".")); seg.append(("Token sin firma (alg none)", r.status_code, 401))
-    r = c.get(AUD + "?limite=-5", headers=auth(t_admin)); seg.append(("Parámetro de página negativo", r.status_code, 400))
+    r = c.get(AUD, headers=auth(partes[0] + "." + partes[1] + "."))
+    seg.append(("Token sin firma (alg none)", r.status_code, 401))
+    r = c.get(AUD + "?limite=-5", headers=auth(t_admin))
+    seg.append(("Parámetro de página negativo", r.status_code, 400))
     NF["seguridad"] = [dict(prueba=a, obtenido=str(o), esperado=str(e), estado="Aprobada" if str(o) == str(e) else "Fallida") for a, o, e in seg]
     # Rendimiento básico (RNF-02: menos de 500 ms)
+
     def medir(n, f):
         t = []
         for _ in range(n):
-            i = time.perf_counter(); f(); t.append((time.perf_counter() - i) * 1000)
+            i = time.perf_counter()
+            f()
+            t.append((time.perf_counter() - i) * 1000)
         t.sort()
         return dict(n=n, media=round(sum(t) / n), p95=round(t[int(n * 0.95) - 1]), maximo=round(t[-1]))
     NF["rendimiento"] = {"POST /api/auth/token": medir(30, lambda: c.post(LOGIN, json={"identificador": "pt-escritura", "secreto": SECRETO})),
@@ -235,7 +242,8 @@ def main(salida):
     print(f"\nResumen: {ap} aprobadas, {len(RESULTADOS) - ap} fallidas de {len(RESULTADOS)}")
     print("NF seguridad:", [(x['prueba'], x['estado']) for x in NF['seguridad']])
     print("NF rendimiento:", NF["rendimiento"])
+    return len(RESULTADOS) - ap
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "resultados.json")
+    sys.exit(1 if main(sys.argv[1] if len(sys.argv) > 1 else "resultados.json") else 0)
