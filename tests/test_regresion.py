@@ -22,10 +22,12 @@ def _sql(q, p=None):
 def cliente_de_prueba():
     _sql("DELETE FROM clientes WHERE identificador LIKE 'rg-%%'")
     for ident, rol in (("rg-minusculas", "cliente_lectura"), ("rg-admin", "administrador")):
-        _sql("INSERT INTO clientes (identificador,nombre,secreto_hash,id_rol) VALUES (%s,%s,%s,(SELECT id_rol FROM roles WHERE nombre=%s))",
+        _sql("INSERT INTO clientes (identificador,nombre,secreto_hash,id_rol)"
+             " VALUES (%s,%s,%s,(SELECT id_rol FROM roles WHERE nombre=%s))",
              (ident, ident, generate_password_hash(SECRETO), rol))
     yield
-    _sql("DELETE FROM solicitudes_auditoria WHERE id_cliente IN (SELECT id_cliente FROM clientes WHERE identificador LIKE 'rg-%%')")
+    _sql("DELETE FROM solicitudes_auditoria WHERE id_cliente IN"
+         " (SELECT id_cliente FROM clientes WHERE identificador LIKE 'rg-%%')")
     _sql("DELETE FROM clientes WHERE identificador LIKE 'rg-%%'")
 
 
@@ -41,3 +43,10 @@ def test_bug02_filtro_id_cliente_solo_acepta_enteros():
     h = {"Authorization": "Bearer " + t}
     assert c.get("/api/auditoria?id_cliente=1%20OR%201=1", headers=h).status_code == 400
     assert c.get("/api/auditoria?id_cliente=1", headers=h).status_code == 200
+
+
+def test_health_responde_ok_con_la_version():
+    r = create_app().test_client().get("/health")
+    assert r.status_code == 200
+    cuerpo = r.get_json()
+    assert cuerpo["estado"] == "ok" and cuerpo["version"] == open("VERSION").read().strip()

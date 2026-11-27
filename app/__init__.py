@@ -3,6 +3,7 @@ import logging
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import jwt
 from flask import Flask, jsonify, request
@@ -13,6 +14,7 @@ from .config import Config
 from .db import get_connection
 
 RUTA_TOKEN = "/api/auth/token"
+VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
 # Hash de relleno: se compara cuando el cliente no existe para que la respuesta
 # tarde lo mismo y no se pueda adivinar qué identificadores existen.
 HASH_RELLENO = generate_password_hash("relleno-para-igualar-tiempos")
@@ -37,6 +39,19 @@ def _formato_valido(datos):
 
 def create_app():
     app = Flask(__name__)
+
+    @app.get("/health")
+    def salud():
+        """Verificación de salud para el despliegue: comprueba que la base de datos responde."""
+        try:
+            conn = get_connection()
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+            conn.close()
+            return jsonify(estado="ok", version=VERSION, ambiente=Config.APP_ENV), 200
+        except Exception:
+            log.exception("Falló la verificación de salud")
+            return jsonify(estado="error"), 503
 
     @app.post(RUTA_TOKEN)
     def obtener_token():
