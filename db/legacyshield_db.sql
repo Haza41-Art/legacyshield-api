@@ -2,8 +2,8 @@
 -- Proyecto      : LegacyShield API
 -- Actividad     : Actividad por equipo 04 - Diagrama E-R y Base de Datos
 -- Materia       : Ingeniería de Software (L.I. Informática, UAEM)
--- Integrantes   : Azael Abiatar Martínez, Ian Carlos A. Galán de Gante,
---                 Alejandro Almazo García
+-- Integrantes   : Hazael Abiatar Martínez López, Ian Carlos Alexander Galán de Gante,
+--                 Ian Dominic Franzzoni Acosta, Alejandro Almazo García
 -- Motor         : MySQL 8.0 o superior (InnoDB, utf8mb4)
 -- Descripción   : Crea la base de datos "legacyshield" con las tablas,
 --                 llaves primarias y foráneas, índices y restricciones.
